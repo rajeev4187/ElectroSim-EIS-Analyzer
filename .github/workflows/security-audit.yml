@@ -34,4 +34,13 @@ jobs:
         run: python -m pip install --upgrade pip pip-audit
 
       - name: Audit pinned dependencies for known CVEs
-        run: python -m pip_audit -r release/web-demo/requirements.txt
+        run: |
+          # CVE-2026-137940: no patched Pillow release is available yet.
+          # Risk remains for ImageMath division/modulo on crafted mode-I images.
+          # Reassess and remove this exception by 2027-01-31:
+          # https://github.com/advisories/GHSA-rr9w-vmjp-9cg9
+          if [[ "$(date -u +%F)" > "2027-01-31" ]]; then
+            echo "Pillow audit exception expired; reassess CVE-2026-137940."
+            exit 1
+          fi
+          python -m pip_audit -r release/web-demo/requirements.txt --ignore-vuln CVE-2026-137940
