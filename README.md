@@ -7,7 +7,7 @@
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://electrosim-eis-analyzer.streamlit.app/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](release/web-demo/requirements.txt)
-[![Circuit models](https://img.shields.io/badge/circuit%20models-25-informational)](#circuit-models--fitting)
+[![Circuit models](https://img.shields.io/badge/circuit%20models-45-informational)](#circuit-models--fitting)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.22447886-blue.svg)](https://doi.org/10.5281/zenodo.22447886)
 
 Maintained by **Rajeev Kumar** (<rkumar@nccu.edu>), North Carolina Central
@@ -43,13 +43,20 @@ This app is organized around the EIS workflow used in the private suite:
 also takes raw **BioLogic EC-Lab `.mpr`/`.mpt`**, **Pine Research AfterMath
 `.paax`**, **Gamry `.DTA`**, **Scribner ZPlot/ZView `.z`**, **PAR VersaStudio
 `.par`**, and **PalmSens `.pssession`** exports, frequency included, with a
-picker when one file bundles several experiments.
+picker when one file bundles several experiments. Files can also be uploaded
+together as a `.zip`, and workbooks or text files that hold several spectra are
+separated on upload.
+
+**Keeps a separate fit for each dataset.** "Compare datasets" draws any
+selection together as Nyquist and Bode plots, measured data plus fits, with
+TIFF, HTML, and CSV export.
 
 - **Nyquist**: upload impedance spectra, map real/imaginary columns, overlay
   plots, read approximate Rs/Rct landmarks, run a circuit fit, and check an
   admittance (Y = 1/Z) view plus inductive-loop/open-arc diagnostics.
-- **Bode**: upload magnitude and/or phase data, overlay plots, and inspect the
-  characteristic frequency.
+- **Bode**: upload magnitude and/or phase data, overlay plots, inspect the
+  characteristic frequency, and fit circuits to datasets that have both |Z| and
+  phase.
 - **Mott-Schottky**: upload summary curves or raw spectra, plot 1/C² vs
   potential, and extract flat-band/carrier-density information.
 - **Battery**: fit a finite-length (bounded) Warburg circuit, get D_Li⁺ from
@@ -72,9 +79,15 @@ picker when one file bundles several experiments.
 
 Nyquist, Battery, Solid-State Electrolyte, and Corrosion all detect and
 explain the two ways a Nyquist trace curls inward — an inductive loop and an
-arc that never closes. Battery and Solid-State Electrolyte also offer
+arc that never closes. Battery, Solid-State Electrolyte, and Nyquist also offer
 **DRT** (Distribution of Relaxation Times), a model-free deconvolution that
-counts and sizes processes without committing to a circuit topology.
+counts and sizes processes without committing to a circuit topology. Its
+smoothing λ is chosen automatically or set by hand.
+
+> **Changed in January 2027:** DRT smoothing no longer depends on the size of
+> |Z|. Earlier versions could merge separate processes on high-impedance cells,
+> such as solid electrolytes, so please redo DRT results from those cells. λ
+> values are not comparable with earlier ones.
 
 ---
 
@@ -84,7 +97,7 @@ Every analyzer shares one circuit-fitting engine: complex nonlinear
 least-squares with multi-start restarts (to avoid a fit landing in a local
 minimum), an RMS relative-residual (%) fit-quality score alongside the
 Kramers–Kronig check, and a batch-fit mode that tracks parameters across a
-time or temperature series. A circuit builder lets you pick from **25 built-in
+time or temperature series. A circuit builder lets you pick from **45 built-in
 equivalent circuits**, from the basic Rs / Randles / two-time-constant family
 up through specialized literature models for particular systems:
 
